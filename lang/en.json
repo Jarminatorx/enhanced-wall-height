@@ -1,0 +1,71 @@
+{
+  "ENHANCEDWALLHEIGHT": {
+    "Settings": {
+      "Enabled": {
+        "Name": "Enhanced Wall Height",
+        "Hint": "Vision follows wall heights the way real walls do: a token sees the floor beyond under a raised wall, and the floor just behind a wall lower than its eye is hidden (like fog). Only where Wall Height applies heights (the scene's Advanced Vision on). Off: Wall Height's own vision.",
+        "Short": "Height-aware vision"
+      },
+      "Quality": {
+        "Name": "Quality",
+        "Hint": "How finely shadow strips are drawn on this computer. High (default): exactly along Foundry's vision. Medium and Low: rougher edges and no strips thinner than a few pixels, for slower computers. Strips update just as often at every level, and nothing a player can make out changes.",
+        "High": "High (default)",
+        "Medium": "Medium",
+        "Low": "Low",
+        "Short": "Detail of shadow strips"
+      },
+      "Debug": {
+        "Name": "Debug Logging",
+        "Hint": "Write Enhanced Wall Height diagnostics to the browser console. Affects this client only.",
+        "Short": "Console trace"
+      },
+      "Outlines": {
+        "Name": "Show Height Outlines",
+        "Hint": "Outline shadow strips (orange) and the walls a token sees under, at the line its view reaches (cyan). My tokens: the tokens you control. Every token (GM): every token with sight, so you can check what each player sees; other tokens' outlines are fainter, and their vision is worked out just for this view, which costs a little time on busy maps. Only on this client; changes nothing anyone sees.",
+        "Off": "Off",
+        "Controlled": "My tokens",
+        "All": "Every token (GM)",
+        "Short": "See strips and see-under lines"
+      },
+      "LiveWallPoints": {
+        "Name": "Live Wall Points",
+        "Hint": "With a wall's configuration window open, the wall stays on the canvas: drag its points and see Wall Height's numbers on it. Changes in the window show once saved (Update Wall). Off: Foundry's preview copy, which shows the window's changes before saving, with Wall Height's numbers on it. This client only; takes effect the next time a wall's window opens.",
+        "Short": "Drag points with the window open"
+      },
+      "ApplyImmediately": {
+        "Name": "Apply Wall Changes Immediately",
+        "Hint": "Changes in a wall's configuration window (heights, restrictions, door state and so on) are saved as soon as you make them, instead of waiting for Update Wall. Any wall. Stands aside while Slow Doors' setting of the same name is on (it does the same). This client only; takes effect the next time a wall's window opens.",
+        "Short": "Save as you edit"
+      },
+      "ScrollHeights": {
+        "Name": "Scroll Wall Heights",
+        "Hint": "On the walls layer, hover a wall and use Shift + mouse wheel to raise or lower its Wall Top, or Alt (Option) + wheel for its Wall Bottom, one unit per notch. With several walls selected, hovering one of them changes them all. Saved a moment after you stop. This client only.",
+        "Short": "Shift / Alt + wheel over a wall"
+      },
+      "Lean": {
+        "Name": "Lean Over Low Walls",
+        "Short": "Tokens look over from their edge",
+        "Hint": "A token at a low wall looks over it from the side of its square nearest that wall, not from its centre, as someone leaning over a waist-high wall would: the shadow behind the wall shrinks as the token steps up to it. Each wall gets its own lean. Seeing under raised walls, and Foundry's own line of sight, still use the centre."
+      },
+      "LeanInset": {
+        "Name": "Lean Inset",
+        "Short": "How far short of the edge",
+        "Hint": "How far short of the token's edge it leans (scene units, 0.5 by default), so a token right at a wall still keeps a small wedge of shadow behind it. 0 leans right to the edge; a negative number leans past it."
+      },
+      "LeanRange": {
+        "Name": "Lean Range",
+        "Short": "Lean fades out by this distance",
+        "Hint": "The lean fades with the distance to the wall: full at the wall, none this far from it (scene units, 20 by default), so a token far from a wall sees its shadow as from its centre. 0: no fade."
+      },
+      "EyeFromDepth": {
+        "Name": "Eye Height From Token Depth",
+        "Short": "Token Z size sets its eye height",
+        "Hint": "A token's eye height follows its Z size (Size, Z in the token's settings) instead of its X / Y size: Z 2 puts the eye just under 10 ft, Z 0.5 about 2.2 ft (Wall Height's 0.89 of the height). Only while Wall Height's automatic token height is on and the token has no Token Height of its own; with Wall Height's fixed height, Z multiplies it. Every module that reads the eye height follows."
+      }
+    },
+    "Warnings": {
+      "NoLibWrapper": "Enhanced Wall Height needs libWrapper to change vision. Without it, vision is Wall Height's own.",
+      "NoWallHeight": "Enhanced Wall Height works on top of Wall Height, which isn't active. Without it, vision is Foundry's own."
+    }
+  }
+}

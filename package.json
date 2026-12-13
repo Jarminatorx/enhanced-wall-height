@@ -1,0 +1,12 @@
+{
+  "name": "enhanced-wall-height",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/run-all.mjs",
+    "bench": "node test/bench.mjs"
+  },
+  "devDependencies": {
+    "clipper-lib": "^6.4.2"
+  }
+}
