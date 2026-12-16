@@ -88,25 +88,35 @@ export function leanSettings() {
   return { on: leanOn(), inset: leanInset(), range: leanRange() };
 }
 
-// One lean point per eye (0.6.5). A head leans to one place and sees every
-// wall from there, so walls that meet at a corner line up. The point blends
-// the lean toward each low wall in range: each wall's own (faded) lean,
-// weighted by the square of its fade, so the nearest walls lead and the
-// point moves smoothly as the token walks. Walls on opposite sides pull
-// against each other (a token between two low walls leans to neither).
+// One lean point per eye (0.6.5; 0.6.6 steadier). A head leans to one place
+// and sees every wall from there, so walls that meet at a corner line up.
+// Each low wall in range pulls straight toward its own line (its normal,
+// not its nearest point), weighted by the square of its fade, so nearer
+// walls lead. How far the eye leans comes from the nearest wall alone
+// (Lean Range's fade at its distance), times how well the pulls agree: walls
+// on one straight line agree fully, so moving along them changes nothing;
+// walls on opposite sides cancel (no lean between two low walls).
 // segs: [{ a, b }] the low walls that lean counts for.
 export function eyeLeanPoint(o, segs, reach) {
   if (!(reach > 0) || !segs?.length) return { x: o.x, y: o.y };
-  let sx = 0, sy = 0, sw = 0;
+  let nx = 0, ny = 0, sw = 0, nearest = 0;
   for (const { a, b } of segs) {
     const f = leanFade(segmentDistance(o, a, b));
     if (!(f > 0)) continue;
-    const p = leanPoint(o, a, b, reach * f);
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (!(len > 0)) continue;
+    let px = -dy / len, py = dx / len;
+    const side = (a.x - o.x) * px + (a.y - o.y) * py;   // distance to the wall's line, signed
+    if (Math.abs(side) < 1e-9) continue;               // on the line itself: no way to lean
+    if (side < 0) { px = -px; py = -py; }
     const w = f * f;
-    sx += w * (p.x - o.x); sy += w * (p.y - o.y); sw += w;
+    nx += w * px; ny += w * py; sw += w;
+    nearest = Math.max(nearest, f);
   }
-  if (!(sw > 0)) return { x: o.x, y: o.y };
-  return { x: o.x + sx / sw, y: o.y + sy / sw };
+  const agree = sw > 0 ? Math.hypot(nx, ny) / sw : 0;
+  if (!(agree > 1e-6)) return { x: o.x, y: o.y };
+  const k = reach * nearest * agree / Math.hypot(nx, ny);
+  return { x: o.x + nx * k, y: o.y + ny * k };
 }
 
 // The eye's lean point as seen by wall a-b: the same point, unless the lean

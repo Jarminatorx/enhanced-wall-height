@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.6
+- The lean no longer bobs while a token walks along a run of low walls. 0.6.5 blended each wall's lean toward its nearest point, so a neighbouring wall's end pulled sideways and the lean shortened between corners: the far edge of a wall's shadow dipped and rose as the token passed each corner. Now each wall pulls straight toward its own line, and how far the eye leans comes from the nearest wall alone, so walls on one line give the same lean everywhere along it. Corners between walls at an angle blend their pulls; walls on opposite sides still cancel.
+
 ## 0.6.5
 - One lean point per eye. 0.6.0 leaned toward each low wall separately, so two walls meeting at a corner were seen from two different points and their shadows overlapped at the corner (found by Wall Murals next to a plain wall). Now each token's eye leans to one point per frame, blended from the lean toward each low wall in range (nearer walls count more), and every wall is seen from it. Walls on opposite sides pull against each other.
 - Mural walls that cast Murals' eye shadow count toward that point, if Murals has `api.castsEyeShadow(wallId)`.
