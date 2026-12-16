@@ -128,9 +128,11 @@ export function sourceInfo(visionSource) {
       continue;
     }
     if (!isPlainWall(e, o, los.config?.externalRadius ?? 0) || facesAway(e, o, mode)) {
-      // A mural wall below the eye: no strip of EWH's, but it counts for the lean.
-      const wallId = e.object?.id;
-      if (wallId && lean > 0 && murals.castsEyeShadow(wallId)) {
+      // Any other real wall below the eye throws no strip of ours (glass,
+      // a mural whose sight Murals draws, a one-way wall seen from behind),
+      // but a token still leans over it, so it counts for the lean (0.6.7:
+      // a mural in a run of plain walls made the lean dip at the gap).
+      if (lean > 0 && leansOver(e)) {
         const { top } = getWallBounds(e.object);
         if (Number.isFinite(top) && top < eye) leanWalls.push({ a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y } });
       }
@@ -160,6 +162,15 @@ export function sourceInfo(visionSource) {
     log(`${token.name} eye=${eye} pushed ${traceChanges(`push:${token.id}`, pushed)} | strips ${traceChanges(`strips:${token.id}`, strips)}`);
   }
   return info;
+}
+
+// A real wall a token could lean over: one of the scene's walls (not another
+// module's edge) that stops movement or sight, or whose mural casts the eye shadow.
+function leansOver(e) {
+  if (!e?.object || !e.a || !e.b || (e.type ?? "wall") !== "wall") return false;
+  if (slowDoors.ownsEdge(e)) return false;
+  if (Number(e.move) > 0 || Number(e.sight) > 0) return true;
+  return murals.castsEyeShadow(e.object.id);
 }
 
 // The eye's one lean point for a vision source (api.leanPoint with no wall):

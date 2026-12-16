@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.7
+- With Wall Murals on a wall in a run of plain walls, the lean (and so every wall's shadow) went wavy as a token walked along. Murals sets its wall's sight to None while it draws the eye shadow, so EWH stopped counting that wall for the lean, and the gap made the lean shrink and grow. Now every real wall below the eye that stops movement or sight counts for the lean, whether or not it throws one of EWH's strips (murals, glass, one-way walls seen from behind).
+
 ## 0.6.6
 - The lean no longer bobs while a token walks along a run of low walls. 0.6.5 blended each wall's lean toward its nearest point, so a neighbouring wall's end pulled sideways and the lean shortened between corners: the far edge of a wall's shadow dipped and rose as the token passed each corner. Now each wall pulls straight toward its own line, and how far the eye leans comes from the nearest wall alone, so walls on one line give the same lean everywhere along it. Corners between walls at an angle blend their pulls; walls on opposite sides still cancel.
 
