@@ -18,6 +18,7 @@ import { identifyEdgesWrapper, seeUnder, sweepEye } from "./see-under.js";
 import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, eyeLean, tokenHidden, clearSilhouettes, measureStrips, doorsMoved } from "./shadow-strips.js";
 import { pushFactor } from "./geometry.js";
 import { floorAt } from "./floor.js";
+import { forgetWallBounds } from "./wall-bounds.js";
 import { vantage, leanShare, leanSettings, DEFAULT_INSET, DEFAULT_RANGE } from "./lean.js";
 import { installTokenHeight, eyesChanged } from "./token-height.js";
 import { installOverlay, drawOverlay } from "./overlay.js";
@@ -237,7 +238,8 @@ Hooks.once("ready", () => {
   if (game.user.isGM) ui.notifications.warn(message);
 });
 
-Hooks.on("canvasTearDown", () => clearSilhouettes());
+Hooks.on("canvasTearDown", () => { clearSilhouettes(); forgetWallBounds(); });
+Hooks.on("updateScene", () => forgetWallBounds());   // remembered wall heights (wall-bounds.js)
 
 // This module's rows in Game Settings: one compact line each (panel kit).
 Hooks.on("renderSettingsConfig", (app, element) => {

@@ -36,10 +36,30 @@ export function wallBoundsProvider() {
   return "flag";
 }
 
-// Accepts a Wall placeable or WallDocument. Returns { bottom, top }.
+// Each wall's bounds, remembered (0.6.8, speed): read again only when the
+// wall's own height flags change, or after forgetWallBounds() (scene change).
+let boundsCache = new WeakMap();
+export function forgetWallBounds() { boundsCache = new WeakMap(); }
+
+function boundsKey(doc) {
+  const f = doc.flags;
+  const wh = f?.["wall-height"], own = f?.[OWN_FLAG_SCOPE]?.wallBounds;
+  return `${wh?.bottom}|${wh?.top}|${own?.bottom}|${own?.top}`;
+}
+
+// Accepts a Wall placeable or WallDocument. Returns { bottom, top } (read only).
 export function getWallBounds(wall) {
   const doc = wall?.document ?? wall;
-  if (!doc) return { ...UNBOUNDED };
+  if (!doc) return UNBOUNDED;
+  const key = boundsKey(doc);
+  const hit = boundsCache.get(doc);
+  if (hit && hit.key === key) return hit.bounds;
+  const bounds = Object.freeze(readWallBounds(doc));
+  boundsCache.set(doc, { key, bounds });
+  return bounds;
+}
+
+function readWallBounds(doc) {
   const core = coreBounds(doc);
   if (core) return normalize(core);
   if (wallHeight.isActive()) return wallHeight.getBounds(doc);

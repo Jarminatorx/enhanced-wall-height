@@ -127,18 +127,21 @@ export function sourceInfo(visionSource) {
       if (band) walls.push({ ...seg, floor, ...band });
       continue;
     }
+    // Height first (0.6.8, speed): a wall as tall as the eye or taller, not
+    // raised above it, throws no strip, isn't overhead and isn't leaned over.
+    if (!e?.object) continue;
+    const { bottom, top } = getWallBounds(e.object);
+    if (!(top < eye) && !(Number.isFinite(bottom) && bottom - eye > EPS)) continue;
     if (!isPlainWall(e, o, los.config?.externalRadius ?? 0) || facesAway(e, o, mode)) {
       // Any other real wall below the eye throws no strip of ours (glass,
       // a mural whose sight Murals draws, a one-way wall seen from behind),
       // but a token still leans over it, so it counts for the lean (0.6.7:
       // a mural in a run of plain walls made the lean dip at the gap).
       if (lean > 0 && leansOver(e)) {
-        const { top } = getWallBounds(e.object);
         if (Number.isFinite(top) && top < eye) leanWalls.push({ a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y } });
       }
       continue;
     }
-    const { bottom, top } = getWallBounds(e.object);
     // Raised above the eye: Wall Height lets sight pass under it, but
     // something floating behind it can still be wholly hidden (token test only).
     if (Number.isFinite(bottom) && bottom - eye > EPS) { overhead.push({ id: e.id, a: { x: e.a.x, y: e.a.y }, b: { x: e.b.x, y: e.b.y }, bottom, top }); continue; }

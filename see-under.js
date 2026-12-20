@@ -36,9 +36,11 @@ import { EPS, pushFactor, pushPoint, segmentDistance, farthestCorner } from "./g
 // Sight senses that block like a solid wall where they apply: Normal, and
 // Proximity / Reverse Proximity (0.5: once Foundry says their threshold
 // doesn't let this viewer through). Limited (glass) stays Wall Height's.
+let senses = null;
 function blockingSenses() {
+  if (senses) return senses;
   const T = globalThis.CONST?.EDGE_SENSE_TYPES ?? globalThis.CONST?.WALL_SENSE_TYPES ?? {};
-  return new Set([T.NORMAL ?? 20, T.PROXIMITY ?? 30, T.DISTANCE ?? 40]);
+  return (senses = new Set([T.NORMAL ?? 20, T.PROXIMITY ?? 30, T.DISTANCE ?? 40]));
 }
 
 // Whether a Proximity / Reverse Proximity edge lets sight from this point
@@ -96,10 +98,12 @@ export function seeUnder(poly) {
   let changed = 0, EdgeCls = null;
   const movedIds = new Set();
   for (const e of [...edges]) {
-    if (!isPlainWall(e, o, poly.config?.externalRadius ?? 0)) continue;
-    if (slowDoors.managesWall(e)) continue;                          // Slow Doors looks under its own door walls
+    // Height first (0.6.8, speed): most walls start at the floor and are done here.
+    if (!e?.object) continue;
     const { bottom } = getWallBounds(e.object);
     if (!Number.isFinite(bottom)) continue;
+    if (!isPlainWall(e, o, poly.config?.externalRadius ?? 0)) continue;
+    if (slowDoors.managesWall(e)) continue;                          // Slow Doors looks under its own door walls
     const floor = floorAt({ wall: e.object, edge: e, origin: o, poly });
     // Only here when it blocks this eye (Wall Height kept it): eye within
     // [bottom, top]. Eye exactly at the bottom: Wall Height's result stands.
