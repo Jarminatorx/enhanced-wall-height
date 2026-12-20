@@ -70,6 +70,12 @@
     patch(); const visOn = time(vis); unpatch();
     add(`Token visibility, ${others.length} tokens`, visOn, `${visOff.toFixed(2)} ms without; ${Math.round(counts.rays / (N + 1))} sight rays each time`);
 
+    // 3b. The whole rebuild Foundry does on select / move / door (all vision, all tokens).
+    const full = () => { canvas.perception.update({ initializeVision: true, refreshVision: true }); canvas.perception.applyRenderFlags(); };
+    api.setBypass(true); const fullOff = time(full);
+    api.setBypass(false); const fullOn = time(full);
+    add("WHOLE rebuild, as on select/move", fullOn, `${fullOff.toFixed(2)} ms without (+${(fullOn - fullOff).toFixed(2)})`);
+
     // 4. Redraw of the vision (strips cached) and Live wall points (window only).
     add("Vision redraw (cached strips)", time(() => canvas.visibility.refreshVisibility()));
     add("Live wall points", "0", "only works while a wall's window is open");
