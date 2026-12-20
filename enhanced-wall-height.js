@@ -15,7 +15,7 @@ import * as wallHeight from "./compat/wall-height.js";
 import * as atv from "./compat/tokenvisibility.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import { identifyEdgesWrapper, seeUnder, sweepEye } from "./see-under.js";
-import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, eyeLean, tokenHidden, clearSilhouettes, measureStrips, doorsMoved } from "./shadow-strips.js";
+import { refreshVisibilityWrapper, testLOSWrapper, sourceInfo, eyeLean, tokenHidden, clearSilhouettes, measureStrips, doorsMoved, wallsChanged } from "./shadow-strips.js";
 import { pushFactor } from "./geometry.js";
 import { floorAt } from "./floor.js";
 import { forgetWallBounds } from "./wall-bounds.js";
@@ -37,7 +37,7 @@ function refreshVision() {
 
 // Every setting clears the settings cache (const.js) before its own onChange.
 function register(key, config) {
-  game.settings.register(MODULE_ID, key, { ...config, onChange: (...args) => { clearSettingsCache(); config.onChange?.(...args); } });
+  game.settings.register(MODULE_ID, key, { ...config, onChange: (...args) => { clearSettingsCache(); wallsChanged(); config.onChange?.(...args); } });
 }
 
 Hooks.once("init", () => {
@@ -239,7 +239,9 @@ Hooks.once("ready", () => {
 });
 
 Hooks.on("canvasTearDown", () => { clearSilhouettes(); forgetWallBounds(); });
-Hooks.on("updateScene", () => forgetWallBounds());   // remembered wall heights (wall-bounds.js)
+Hooks.on("updateScene", () => { forgetWallBounds(); wallsChanged(); });   // remembered heights and strips
+// refreshWall: a wall edited live (Live Wall Points) changes without updateWall.
+for (const hook of ["createWall", "updateWall", "deleteWall", "canvasReady", "refreshWall", "updateLevel"]) Hooks.on(hook, () => wallsChanged());
 
 // This module's rows in Game Settings: one compact line each (panel kit).
 Hooks.on("renderSettingsConfig", (app, element) => {

@@ -29,7 +29,7 @@ import { floorAt } from "./floor.js";
 import { isPlainWall, blocksSightFrom } from "./see-under.js";
 import * as slowDoors from "./compat/slow-doors.js";
 import * as murals from "./compat/murals.js";
-import { leanReach, eyeLeanPoint, vantageFor } from "./lean.js";
+import { leanReach, leanRange, eyeLeanPoint, vantageFor } from "./lean.js";
 import { revealTexture } from "./token-reveal.js";
 import { quality, simplify, QUALITY } from "./quality.js";
 import { EPS, shadowBand, stripQuad, segmentDistance, farthestCorner, hiddenBehind } from "./geometry.js";
@@ -44,6 +44,15 @@ let doorGeneration = 0;
 export function doorsMoved() {
   doorGeneration++;
 }
+
+// Any wall created, changed or deleted, or the scene changed (0.6.8, speed):
+// a token's strips are kept across rebuilds only while this stays the same.
+let wallGeneration = 0;
+export function wallsChanged() {
+  wallGeneration++;
+}
+const lastByToken = new WeakMap();     // token -> { key, info }: reused when Foundry rebuilds an unchanged sight
+const cutsByInfo = new WeakMap();      // info -> [{ quality, points, pieces }]: same cut for a new but identical shape
 
 function tokenOf(visionSource) {
   const object = visionSource?.object;
@@ -90,6 +99,16 @@ export function sourceInfo(visionSource) {
       && cached.covered === coveredKey(cached.doorIds, visionSource)) return cached;
   const o = los.origin ?? { x: visionSource.x ?? visionSource.data?.x, y: visionSource.y ?? visionSource.data?.y };
   const bounds = typeof los.getBounds === "function" ? los.getBounds() : null;
+  const lean = leanReach(token);   // px the token can lean (lean.js)
+  // Foundry rebuilt the same sight (a second rebuild on select, another
+  // token moving): nothing here changed, so the strips are the same.
+  const key = [o.x, o.y, eye, doorGeneration, wallGeneration, los.level?.id, bounds?.x, bounds?.y, bounds?.width, bounds?.height,
+    los.config?.externalRadius, los.config?.edgeDirectionMode, lean, leanRange()].join("|");
+  const last = token ? lastByToken.get(token) : null;
+  if (last?.key === key && last.info.covered === coveredKey(last.info.doorIds, visionSource)) {
+    infoByLos.set(los, last.info);
+    return last.info;
+  }
   const walls = [];
   const collection = los.level?.edges ?? globalThis.canvas?.edges;
   let candidates = [];
@@ -99,7 +118,6 @@ export function sourceInfo(visionSource) {
       : collection?.values?.() ?? [];
   } catch (err) { log(`strips: no edges for ${token.id}: ${err?.message ?? err}`); }
   const overhead = [];
-  const lean = leanReach(token);   // px the token can lean (lean.js)
   const leanWalls = [];            // walls with no strip of ours that still count for the lean
   const doorIds = new Set(), covered = [];
   const mode = los.config?.edgeDirectionMode;
@@ -157,6 +175,7 @@ export function sourceInfo(visionSource) {
   for (const w of walls) w.v = vantageFor(o, leanAt, w.a, w.b);
   const info = { o: { x: o.x, y: o.y }, eye, doors: doorGeneration, doorIds: [...doorIds], covered: coveredKey(doorIds, visionSource), walls, overhead, lean: leanAt, reach: bounds ? farthestCorner(o, bounds) : Infinity };
   infoByLos.set(los, info);
+  if (token) lastByToken.set(token, { key, info });
   if (debugOn() && token.controlled) {
     // One line per change: the walls see-under pushed in this line of sight,
     // and the strips worked out for it (only what changed since the last line).
@@ -337,11 +356,25 @@ function piecesFor(shape, info) {
   const q = quality();
   const cached = cutByShape.get(shape);
   if (cached && cached.info === info && cached.quality === q.key) return cached.pieces;
+  // A new shape with the very same points as one already cut for these strips.
+  const points = shape?.points ?? [];
+  const earlier = cutsByInfo.get(info) ?? [];
+  const same = earlier.find(c => c.quality === q.key && samePoints(c.points, points));
+  if (same) { cutByShape.set(shape, { info, quality: q.key, pieces: same.pieces }); return same.pieces; }
   let pieces = null;
-  try { pieces = cutPolygon(simplify(shape?.points ?? [], q.tolerance), quadsOf(info), info.o); }
+  try { pieces = cutPolygon(simplify(points, q.tolerance), quadsOf(info), info.o); }
   catch (err) { log(`strips: cut failed, drawn as is: ${err?.message ?? err}`); }
   cutByShape.set(shape, { info, quality: q.key, pieces });
+  earlier.push({ quality: q.key, points: Array.from(points), pieces });
+  if (earlier.length > 4) earlier.shift();
+  cutsByInfo.set(info, earlier);
   return pieces;
+}
+
+function samePoints(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
 }
 
 // Draw the pieces into a Graphics already filling. false: couldn't (draw the shape instead).
@@ -501,6 +534,8 @@ export function measureStrips(visionSource, level = quality().key) {
   const los = visionSource?.los;
   const t0 = performance.now();
   if (los) infoByLos.delete(los);
+  const tok = tokenOf(visionSource);
+  if (tok) lastByToken.delete(tok);   // measured fresh
   const info = sourceInfo(visionSource);
   if (!info) return null;
   const quads = stripQuads(info, minStrip);
