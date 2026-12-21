@@ -99,10 +99,12 @@ export function leanSettings() {
 // segs: [{ a, b }] the low walls that lean counts for.
 export function eyeLeanPoint(o, segs, reach) {
   if (!(reach > 0) || !segs?.length) return { x: o.x, y: o.y };
-  let nx = 0, ny = 0, sw = 0, nearest = 0;
+  let nx = 0, ny = 0, sw = 0, nearest = 0, closest = Infinity;
   for (const { a, b } of segs) {
-    const f = leanFade(segmentDistance(o, a, b));
+    const d = segmentDistance(o, a, b);
+    const f = leanFade(d);
     if (!(f > 0)) continue;
+    closest = Math.min(closest, d);
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
     if (!(len > 0)) continue;
     let px = -dy / len, py = dx / len;
@@ -115,7 +117,9 @@ export function eyeLeanPoint(o, segs, reach) {
   }
   const agree = sw > 0 ? Math.hypot(nx, ny) / sw : 0;
   if (!(agree > 1e-6)) return { x: o.x, y: o.y };
-  const k = reach * nearest * agree / Math.hypot(nx, ny);
+  // Never past the nearest wall (0.6.10): crossing a wall the lean shrinks
+  // to nothing and grows back on the other side, instead of jumping across.
+  const k = Math.min(reach * nearest * agree, closest) / Math.hypot(nx, ny);
   return { x: o.x + nx * k, y: o.y + ny * k };
 }
 
