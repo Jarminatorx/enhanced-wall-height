@@ -1,5 +1,14 @@
 # Enhanced Wall Height
 
+> **Replaced by Wall Profile. This is the final release.**
+> Install [Wall Profile](https://github.com/Jarminatorx/wall-profile) with this Manifest URL:
+>
+> ```
+> https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json
+> ```
+>
+> Wall Profile replaces both Wall Height and Enhanced Wall Height, so disable both. It does not read their saved heights: walls load at full height until you set them again. Back up your world first.
+
 Vision that respects wall heights the way real walls do, on top of [Wall Height](https://github.com/theripper93/wall-height). FoundryVTT V14.
 
 ## What it does

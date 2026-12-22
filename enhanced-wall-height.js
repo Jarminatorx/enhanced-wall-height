@@ -238,6 +238,12 @@ Hooks.once("ready", () => {
   if (game.user.isGM) ui.notifications.warn(message);
 });
 
+// 0.6.11, the final release: tells the GM each time a world loads that Wall
+// Profile replaces this module. It stays until closed, so its address can be copied.
+Hooks.once("ready", () => {
+  if (game.user.isGM) ui.notifications.info(game.i18n.localize("ENHANCEDWALLHEIGHT.Notices.Replaced"), { permanent: true });
+});
+
 Hooks.on("canvasTearDown", () => { clearSilhouettes(); forgetWallBounds(); });
 Hooks.on("updateScene", () => { forgetWallBounds(); wallsChanged(); });   // remembered heights and strips
 // refreshWall: a wall edited live (Live Wall Points) changes without updateWall.

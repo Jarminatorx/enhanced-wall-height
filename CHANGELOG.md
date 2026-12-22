@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.11
+- **Final release: Wall Profile replaces Enhanced Wall Height.** Install it from https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json and disable Wall Height and Enhanced Wall Height. It does not read their saved heights: walls load at full height until you set them again. Back up your world first. The module's description, the README and a notice to the GM when a world loads now say so.
+- This release also brings the work of 0.6.5 to 0.6.10, which was never released.
+
+## 0.6.10
+- The lean never goes past the nearest wall, so it no longer jumps as a token crosses a wall.
+
+## 0.6.9
+- **Speed:** a token's strips and cuts are reused when Foundry rebuilds a sight that hasn't changed.
+
+## 0.6.8
+- **Speed:** wall heights are remembered until they change, and height is checked first when working out sight under walls and shadow strips.
+- `macros/profile.js`: a read-only macro that times the parts of a token's sight.
+
 ## 0.6.7
 - With Wall Murals on a wall in a run of plain walls, the lean (and so every wall's shadow) went wavy as a token walked along. Murals sets its wall's sight to None while it draws the eye shadow, so EWH stopped counting that wall for the lean, and the gap made the lean shrink and grow. Now every real wall below the eye that stops movement or sight counts for the lean, whether or not it throws one of EWH's strips (murals, glass, one-way walls seen from behind).
 

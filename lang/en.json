@@ -66,6 +66,9 @@
     "Warnings": {
       "NoLibWrapper": "Enhanced Wall Height needs libWrapper to change vision. Without it, vision is Wall Height's own.",
       "NoWallHeight": "Enhanced Wall Height works on top of Wall Height, which isn't active. Without it, vision is Foundry's own."
+    },
+    "Notices": {
+      "Replaced": "Wall Profile replaces Enhanced Wall Height, and this is its final release. Install Wall Profile from https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json and disable Wall Height and Enhanced Wall Height. Wall Profile does not read their saved heights: walls load at full height until you set them again. Back up your world first."
     }
   }
 }

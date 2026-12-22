@@ -1,10 +1,10 @@
 // The module's init: settings, the one wrapper (WRAPPER, calls through), the API, the ready warning.
 import { mods, ok, done, settings } from "./stubs.mjs";
 const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f) };
-const registered = [], wrappers = [], warned = [];
+const registered = [], wrappers = [], warned = [], told = [];
 game.settings.register = (id, key, cfg) => registered.push({ id, key, cfg });
 globalThis.libWrapper = { register: (id, target, fn, type, opts) => wrappers.push({ id, target, fn, type, opts }) };
-globalThis.ui = { notifications: { warn: m => warned.push(m) } };
+globalThis.ui = { notifications: { warn: m => warned.push(m), info: (m, o) => told.push([m, o]) } };
 const origWarn = console.warn; console.warn = () => {};
 mods.set("tokenvisibility", { active: false });
 globalThis.foundry.applications = { sheets: { WallConfig: class { _createPreview() {} } } };
@@ -28,12 +28,15 @@ ok(typeof api?.leanPoint === "function", "leanPoint on the API");
 ok(typeof api?.leanFade === "function" && typeof api?.leanSettings === "function", "leanFade and leanSettings on the API");
 hooks.ready.forEach(f => f());
 ok(warned.length === 0, "no warning with Wall Height and libWrapper");
+ok(told.length === 1 && told[0][0] === "ENHANCEDWALLHEIGHT.Notices.Replaced" && told[0][1]?.permanent === true, "the GM is told Wall Profile replaces this module");
+game.user.isGM = false; hooks.ready.forEach(f => f()); game.user.isGM = true;
+ok(told.length === 1, "a player is not told");
 // With Alternative Token Visibility active, token visibility is left to it.
 wrappers.length = 0; mods.get("tokenvisibility").active = true;
 hooks.init.forEach(f => f());
 ok(!wrappers.some(w => w.target.endsWith("_testLOS")) && wrappers.some(w => w.target.endsWith("refreshVisibility")), "ATV active: no _testLOS wrapper, strips still drawn");
 const lang = JSON.parse((await import("node:fs")).readFileSync(new URL("../lang/en.json", import.meta.url)));
-for (const key of ["Settings.Enabled.Name", "Settings.Enabled.Hint", "Settings.Debug.Name", "Settings.Debug.Hint", "Settings.LiveWallPoints.Name", "Settings.LeanRange.Name", "Settings.EyeFromDepth.Name", "Settings.Lean.Name", "Settings.LeanInset.Name", "Settings.ScrollHeights.Name", "Settings.ScrollHeights.Hint", "Settings.Outlines.All", "Settings.ApplyImmediately.Name", "Settings.ApplyImmediately.Hint", "Settings.LiveWallPoints.Hint", "Warnings.NoLibWrapper", "Warnings.NoWallHeight"])
+for (const key of ["Settings.Enabled.Name", "Settings.Enabled.Hint", "Settings.Debug.Name", "Settings.Debug.Hint", "Settings.LiveWallPoints.Name", "Settings.LeanRange.Name", "Settings.EyeFromDepth.Name", "Settings.Lean.Name", "Settings.LeanInset.Name", "Settings.ScrollHeights.Name", "Settings.ScrollHeights.Hint", "Settings.Outlines.All", "Settings.ApplyImmediately.Name", "Settings.ApplyImmediately.Hint", "Settings.LiveWallPoints.Hint", "Warnings.NoLibWrapper", "Warnings.NoWallHeight", "Notices.Replaced"])
   ok(key.split(".").reduce((o, k) => o?.[k], lang.ENHANCEDWALLHEIGHT), `lang has ${key}`);
 console.warn = origWarn;
 // The settings cache: kept while running, cleared by any setting's onChange
